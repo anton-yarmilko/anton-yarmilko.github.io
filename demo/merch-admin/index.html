@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Merch admin demo (fictional data)</title>
+<style>
+  :root { --ink:#111; --paper:#f6f3ea; --accent:#0f7a5a; --muted:#6b6b6b; --line:#d8d3c4; }
+  [data-theme="dark"] { --ink:#f2efe6; --paper:#141414; --accent:#4fd1a5; --muted:#9a9a9a; --line:#2b2b2b; }
+  * { box-sizing: border-box; }
+  body { margin:0; font:15px/1.5 system-ui, sans-serif; background:var(--paper); color:var(--ink); }
+  header { display:flex; justify-content:space-between; align-items:center; padding:14px 20px; border-bottom:1px solid var(--line); }
+  header b { letter-spacing:.04em; }
+  .note { background:#fff6d6; color:#4a3d00; padding:10px 20px; font-size:13px; border-bottom:1px solid var(--line); }
+  [data-theme="dark"] .note { background:#2a2510; color:#e8dca0; }
+  main { display:grid; grid-template-columns: 1fr 1fr; gap:20px; padding:20px; max-width:1100px; margin:0 auto; }
+  section { border:1px solid var(--line); border-radius:12px; padding:16px; }
+  h2 { font-size:16px; margin:0 0 12px; }
+  table { width:100%; border-collapse:collapse; font-size:14px; }
+  td, th { text-align:left; padding:6px 4px; border-bottom:1px solid var(--line); }
+  button { font:inherit; padding:6px 10px; border-radius:8px; border:1px solid var(--ink); background:transparent; color:var(--ink); cursor:pointer; }
+  button.primary { background:var(--accent); border-color:var(--accent); color:#fff; }
+  button:disabled { opacity:.4; cursor:not-allowed; }
+  input { font:inherit; padding:5px 8px; border:1px solid var(--line); border-radius:8px; width:90px; background:transparent; color:var(--ink); }
+  .muted { color:var(--muted); font-size:13px; }
+  .log { font:12px/1.6 ui-monospace, monospace; max-height:160px; overflow:auto; color:var(--muted); margin-top:10px; }
+  .pill { display:inline-block; padding:2px 8px; border-radius:99px; border:1px solid var(--line); font-size:12px; }
+  @media (max-width:800px) { main { grid-template-columns:1fr; } }
+</style>
+</head>
+<body>
+<header>
+  <b>MERCH ADMIN · DEMO</b>
+  <button id="theme">Тема</button>
+</header>
+<div class="note">Демо з вигаданими даними (гурт «Demo Band», товари й замовлення вигадані). Ніякого реального API. Ключі, ТТН і платежі не створюються.</div>
+
+<main>
+  <section>
+    <h2>Товари і залишки</h2>
+    <table id="products"><thead><tr><th>Товар</th><th>Ціна</th><th>Залишок</th><th>Зміна</th></tr></thead><tbody></tbody></table>
+    <p class="muted">Залишок не може стати від’ємним. Кожна зміна записується в журнал.</p>
+  </section>
+
+  <section>
+    <h2>Замовлення</h2>
+    <table id="orders"><thead><tr><th>№</th><th>Клієнт</th><th>Статус</th><th>Дія</th></tr></thead><tbody></tbody></table>
+    <p class="muted">Статуси: нове → оплачено → відправлено. ТТН у демо лише імітується.</p>
+  </section>
+
+  <section style="grid-column:1/-1">
+    <h2>Журнал залишків</h2>
+    <div class="log" id="journal">— порожньо —</div>
+  </section>
+</main>
+
+<script>
+const products = [
+  { id:"p1", name:"Футболка «Demo Tour»", price:450, stock:12 },
+  { id:"p2", name:"Худі «Demo Night»", price:1200, stock:3 },
+  { id:"p3", name:"Значок «Logo»", price:80, stock:40 },
+];
+const orders = [
+  { no:"1001", client:"Олена К.", status:"нове" },
+  { no:"1002", client:"Андрій М.", status:"оплачено" },
+  { no:"1003", client:"Ігор С.", status:"відправлено", ttn:"DEMO-000001" },
+];
+const journal = [];
+const log = (msg) => { journal.unshift(new Date().toLocaleTimeString("uk-UA") + "  " + msg); render(); };
+
+function adjust(id, delta) {
+  const p = products.find(x => x.id === id);
+  const input = document.getElementById("d-" + id);
+  const n = Number(input.value);
+  if (!Number.isInteger(n) || n <= 0) return log("Помилка: введіть ціле число більше нуля");
+  const next = p.stock + delta * n;
+  if (next < 0) return log(`Відмова: «${p.name}» не може мати залишок ${next}`);
+  p.stock = next;
+  log(`${delta > 0 ? "+" : "−"}${n} · ${p.name} → ${p.stock}`);
+}
+
+function nextStatus(o) {
+  if (o.status === "нове") { o.status = "оплачено"; log(`Замовлення ${o.no}: оплачено`); }
+  else if (o.status === "оплачено") {
+    o.ttn = "DEMO-" + String(Math.floor(Math.random()*900000+100000));
+    o.status = "відправлено";
+    log(`Замовлення ${o.no}: імітована ТТН ${o.ttn}`);
+  }
+  render();
+}
+
+function render() {
+  document.querySelector("#products tbody").innerHTML = products.map(p => `
+    <tr><td>${p.name}</td><td>${p.price} ₴</td><td>${p.stock}</td>
+    <td><input id="d-${p.id}" type="number" value="1" min="1">
+    <button onclick="adjust('${p.id}',1)">+</button>
+    <button onclick="adjust('${p.id}',-1)">−</button></td></tr>`).join("");
+  document.querySelector("#orders tbody").innerHTML = orders.map((o,i) => `
+    <tr><td>${o.no}</td><td>${o.client}</td>
+    <td><span class="pill">${o.status}${o.ttn ? " · " + o.ttn : ""}</span></td>
+    <td><button class="primary" ${o.status==="відправлено"?"disabled":""} onclick="nextStatus(orders[${i}])">${o.status==="оплачено"?"Створити ТТН (демо)":"Далі"}</button></td></tr>`).join("");
+  document.getElementById("journal").innerHTML = journal.length ? journal.join("<br>") : "— порожньо —";
+}
+
+document.getElementById("theme").onclick = () => {
+  const root = document.documentElement;
+  root.dataset.theme = root.dataset.theme === "dark" ? "light" : "dark";
+};
+render();
+</script>
+</body>
+</html>
