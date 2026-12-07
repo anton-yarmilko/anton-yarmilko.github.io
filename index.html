@@ -110,6 +110,10 @@ section{padding:56px 0}
 .proj.feature{grid-column:1/-1;display:grid;grid-template-columns:1.4fr .6fr;gap:22px;align-items:center}
 .proj.feature img{width:100%;max-width:250px;justify-self:center;border-radius:26px 26px 12px 12px;border:4px solid var(--paper-ink)}
 @media (max-width:820px){.proj.feature{grid-template-columns:1fr}.proj.feature img{max-width:200px}}
+.proj.featured{border:3px solid var(--paper-ink);box-shadow:10px 10px 0 var(--paper-ink);position:relative}
+.proj.featured figure img{max-width:none;width:100%;border:1px solid var(--paper-ink);border-radius:14px}
+.proj.featured h3{font-size:clamp(26px,3.2vw,36px)}
+@media (max-width:820px){.proj.featured figure img{max-width:none}}
 .badge{font:700 12px var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--emerald-ink);background:#CDEBDD;padding:4px 9px;border-radius:8px}
 
 /* timeline */
@@ -218,21 +222,22 @@ footer .wrap{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
     <div class="sec-head"><h2 data-uk="Справи">Case files</h2><span class="sub" data-uk="// вибрані проєкти">// selected projects</span></div>
     <div class="grid">
 
-      <article class="paper proj feature">
+      <article class="paper proj feature featured">
         <div>
-          <div class="doc-head"><span class="badge" data-uk="Нове · AI-підтримка">New · AI support</span><span class="no">Case 01</span></div>
-          <h3>flight-claims-support-agent</h3>
-          <p data-uk="AI-агент першої лінії для сервісу компенсацій за авіаперельоти. Відповіді пише скіл Claude, а простий шар на Python вирішує, коли AI може відповісти сам, а коли розмову бере людина: гроші, юридичні погрози, GDPR, роздратовані клієнти, слабкий збіг. Є перевірка права на компенсацію за EU261, набір тестових звернень і 26 тестів у CI.">A first-line AI agent for a flight-compensation claims service. A Claude skill writes the replies; a plain Python layer decides when the AI may answer and when a person takes over: money, legal threats, GDPR, upset customers, weak matches. Includes an EU261 eligibility check, an eval set of real-style messages and 26 tests in CI.</p>
-          <div class="tags"><span>Claude skills</span><span>Python</span><span>pytest</span><span>GitHub Actions</span></div>
-          <div class="links"><a href="https://github.com/anton-yarmilko/flight-claims-support-agent" rel="noopener" data-uk="Код і документація">Source &amp; docs</a></div>
+          <div class="doc-head"><span class="badge" data-uk="Головний проєкт · iOS + сервер">Featured · iOS + server</span><span class="no">Main project</span></div>
+          <h3>hackedface merch</h3>
+          <p data-uk="Система мерчу для гурту: iOS-застосунок для персоналу, сервер на TypeScript з обліком залишків (журнал рухів, заборона мінусового залишку), замовлення, Telegram-бот, оплата через банку monobank і створення ТТН у Новій Пошті. Версія 1.5.0 на перевірці в App Store, ще не випущена.">Merch system for a band: iOS staff app, TypeScript server with stock tracking (movement journal, no negative stock), orders, a Telegram bot, monobank jar payments and Nova Poshta shipping labels. Version 1.5.0 is in App Store review and not released yet.</p>
+          <ul class="status" style="margin:12px 0;padding-left:18px;font-size:14px">
+            <li><b data-uk="Готово:">Done:</b> <span data-uk="облік залишків і журнал, потік замовлень, ТТН у Новій Пошті на сервері, міграції на продакшені">stock tracking and journal, order flow, Nova Poshta labels on the server, migrations on production</span></li>
+            <li><b data-uk="На перевірці:">In review:</b> <span data-uk="iOS-застосунок 1.5.0 в App Store">iOS staff app 1.5.0 on the App Store</span></li>
+            <li><b data-uk="Заплановано:">Planned:</b> <span data-uk="права ролей для помічників, декларації приватності для App Store">role permissions for assistant users, App Store privacy declarations</span></li>
+          </ul>
+          <div class="tags"><span>Swift / SwiftUI</span><span>TypeScript</span><span>Cloudflare Workers</span><span>Telegram Bot API</span><span>monobank API</span><span>Nova Poshta API</span></div>
+          <div class="links"><a href="demo/merch-admin/" rel="noopener" data-uk="Демо (вигадані дані)">Demo (fictional data)</a><a class="alt" href="https://github.com/anton-yarmilko/hackedface-merch-demo" rel="noopener" data-uk="Код демо">Demo source</a></div>
+          <p class="muted" style="font-size:13px;margin-top:10px" data-uk="Демо: залишки з журналом і забороною мінусу, додавання й видалення товарів, потік замовлень, імітація ТТН, скасування дій, збереження в браузері.">Demo: stock with journal and no-negative rule, add and remove products, order flow, simulated shipping label, undo, saved in the browser.</p>
         </div>
-        <pre aria-label="Example triage output" style="margin:0;background:var(--paper-ink);color:#CFEFE1;border-radius:18px;padding:18px;font:500 13px/1.6 var(--mono);white-space:pre-wrap">&gt; triage("30% fee?! This is a scam!!!")
 
-intent:   fee_question
-action:   human_handoff
-priority: high
-why:      Customer is upset;
-          a person should reply.</pre>
+        <figure style="margin:0"><img src="assets/hf-demo.webp" alt="Merch admin demo: stock, journal and order flow (fictional data)" width="1200" height="843" loading="lazy" style="width:100%;height:auto;border-radius:14px;border:1px solid var(--line)"><figcaption class="muted" style="font-size:12px;margin-top:6px" data-uk="Демо з вигаданими даними">Demo with fictional data</figcaption></figure>
       </article>
 
       <article class="paper proj feature">
@@ -276,22 +281,6 @@ why:      Customer is upset;
         <p data-uk="Дві адаптивні реалізації макетів Figma на React/Vite: доступність, підтримка reduced motion, тести й заголовки безпеки. Некомерційні роботи для портфоліо.">Two responsive React/Vite implementations of supplied Figma designs, with accessibility, reduced-motion support, tests and security headers. Non-commercial portfolio work.</p>
         <div class="tags"><span>React</span><span>Vite</span><span>Cloudflare Pages</span></div>
         <div class="links"><a href="https://exyr-anton.pages.dev/" rel="noopener">Exyr</a><a class="alt" href="https://nexus-anton.pages.dev/" rel="noopener">NEXUS</a></div>
-      </article>
-
-      <article class="paper proj feature">
-        <div>
-          <div class="doc-head"><span class="badge" data-uk="Мерч-система · iOS + сервер">Merch system · iOS + server</span><span class="no">Case 07</span></div>
-          <h3>hackedface merch</h3>
-          <p data-uk="Система мерчу для гурту: iOS-застосунок для персоналу, сервер на TypeScript з обліком залишків (журнал рухів, заборона мінусового залишку), замовлення, Telegram-бот, оплата через банку monobank і створення ТТН у Новій Пошті. Версія 1.5.0 на перевірці в App Store, ще не випущена.">Merch system for a band: iOS staff app, TypeScript server with stock tracking (movement journal, no negative stock), orders, a Telegram bot, monobank jar payments and Nova Poshta shipping labels. Version 1.5.0 is in App Store review and not released yet.</p>
-          <ul class="status" style="margin:12px 0;padding-left:18px;font-size:14px">
-            <li><b data-uk="Готово:">Done:</b> <span data-uk="облік залишків і журнал, потік замовлень, ТТН у Новій Пошті на сервері, міграції на продакшені">stock tracking and journal, order flow, Nova Poshta labels on the server, migrations on production</span></li>
-            <li><b data-uk="На перевірці:">In review:</b> <span data-uk="iOS-застосунок 1.5.0 в App Store">iOS staff app 1.5.0 on the App Store</span></li>
-            <li><b data-uk="Заплановано:">Planned:</b> <span data-uk="права ролей для помічників, декларації приватності для App Store">role permissions for assistant users, App Store privacy declarations</span></li>
-          </ul>
-          <div class="tags"><span>Swift / SwiftUI</span><span>TypeScript</span><span>Cloudflare Workers</span><span>Telegram Bot API</span><span>monobank API</span><span>Nova Poshta API</span></div>
-          <div class="links"><a href="demo/merch-admin/" rel="noopener" data-uk="Демо (вигадані дані)">Demo (fictional data)</a><a class="alt" href="https://github.com/anton-yarmilko/hackedface-merch-demo" rel="noopener" data-uk="Код демо">Demo source</a></div>
-          <p class="muted" style="font-size:13px;margin-top:10px" data-uk="Демо: залишки з журналом і забороною мінусу, додавання й видалення товарів, потік замовлень, імітація ТТН, скасування дій, збереження в браузері.">Demo: stock with journal and no-negative rule, add and remove products, order flow, simulated shipping label, undo, saved in the browser.</p>
-        </div>
       </article>
 
     </div>
